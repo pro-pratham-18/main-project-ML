@@ -1,0 +1,10 @@
+                      precision    recall  f1-score   support
+
+     Mild Impairment       0.95      0.96      0.95       179
+ Moderate Impairment       1.00      1.00      1.00        12
+       No Impairment       0.97      0.96      0.97       640
+Very Mild Impairment       0.94      0.95      0.95       448
+
+            accuracy                           0.96      1279
+           macro avg       0.97      0.97      0.97      1279
+        weighted avg       0.96      0.96      0.96      1279

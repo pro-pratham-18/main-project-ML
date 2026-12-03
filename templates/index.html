@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroScan AI | MRI Classification</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #080f1e;
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            width: 500px;
+            height: 500px;
+            background: #0891b2;
+            filter: blur(180px);
+            opacity: 0.12;
+            top: -200px;
+            left: -150px;
+            z-index: -1;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            width: 500px;
+            height: 500px;
+            background: #0d9488;
+            filter: blur(180px);
+            opacity: 0.10;
+            bottom: -200px;
+            right: -150px;
+            z-index: -1;
+        }
+
+        /* NAVBAR */
+
+        .navbar {
+            width: 100%;
+            padding: 22px 8%;
+            position: relative;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            background: rgba(8, 15, 30, 0.75);
+            backdrop-filter: blur(15px);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 800;
+            color: white;
+            text-decoration: none;
+            letter-spacing: -1px;
+        }
+
+        .logo span {
+            color: #2dd4bf;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 35px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #aab8cc;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #2dd4bf;
+        }
+
+        .nav-button {
+            background: linear-gradient(135deg, #0891b2, #0d9488);
+            padding: 11px 20px;
+            border-radius: 8px;
+            color: white !important;
+        }
+
+        .nav-button:hover {
+            opacity: 0.85;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+        }
+
+        /* HERO SECTION */
+
+        .hero {
+            max-width: 900px;
+            margin: 85px auto 45px;
+            padding: 0 20px;
+            text-align: center;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 15px;
+            border: 1px solid rgba(45, 212, 191, 0.25);
+            border-radius: 30px;
+            background: rgba(45, 212, 191, 0.07);
+            color: #5eead4;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 25px;
+        }
+
+        .badge-dot {
+            width: 7px;
+            height: 7px;
+            background: #2dd4bf;
+            border-radius: 50%;
+        }
+
+        .hero h1 {
+            font-size: clamp(35px, 5vw, 58px);
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: -2px;
+            margin-bottom: 22px;
+        }
+
+        .hero h1 span {
+            color: #2dd4bf;
+        }
+
+        .hero p {
+            color: #94a3b8;
+            font-size: 16px;
+            line-height: 1.8;
+            max-width: 650px;
+            margin: auto;
+        }
+
+        /* UPLOAD CARD */
+
+        .main-container {
+            max-width: 750px;
+            margin: 0 auto 90px;
+            padding: 0 20px;
+        }
+
+        .upload-card {
+            background: rgba(17, 28, 50, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.15);
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 25px 70px rgba(0,0,0,0.25);
+        }
+
+        .card-heading {
+            margin-bottom: 25px;
+        }
+
+        .card-heading h2 {
+            font-size: 21px;
+            margin-bottom: 9px;
+        }
+
+        .card-heading p {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .upload-area {
+            border: 2px dashed rgba(45, 212, 191, 0.35);
+            border-radius: 15px;
+            padding: 45px 20px;
+            text-align: center;
+            background: rgba(45, 212, 191, 0.025);
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .upload-area:hover,
+        .upload-area.dragover {
+            border-color: #2dd4bf;
+            background: rgba(45, 212, 191, 0.08);
+        }
+
+        .upload-icon {
+            font-size: 43px;
+            margin-bottom: 15px;
+        }
+
+        .upload-area h3 {
+            font-size: 17px;
+            margin-bottom: 9px;
+        }
+
+        .upload-area p {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-bottom: 20px;
+        }
+
+        .browse-btn {
+            display: inline-block;
+            padding: 11px 23px;
+            background: linear-gradient(135deg, #0891b2, #0d9488);
+            border-radius: 8px;
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        #imageInput {
+            display: none;
+        }
+
+        .file-info {
+            color: #94a3b8;
+            font-size: 12px;
+            margin-top: 15px;
+        }
+
+        /* IMAGE PREVIEW */
+
+        .preview-container {
+            display: none;
+            margin-top: 25px;
+            text-align: center;
+        }
+
+        .preview-container h3 {
+            font-size: 14px;
+            margin-bottom: 15px;
+            color: #cbd5e1;
+        }
+
+        #imagePreview {
+            max-width: 100%;
+            max-height: 280px;
+            border-radius: 12px;
+            border: 1px solid rgba(45, 212, 191, 0.3);
+        }
+
+        .file-name {
+            color: #94a3b8;
+            font-size: 12px;
+            margin-top: 10px;
+            word-break: break-all;
+        }
+
+        /* SUBMIT BUTTON */
+
+        .submit-btn {
+            width: 100%;
+            margin-top: 25px;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #0891b2, #0d9488);
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(13, 148, 136, 0.25);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ERROR MESSAGE */
+
+        .error-message {
+            margin-top: 20px;
+            padding: 13px;
+            border-radius: 9px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            color: #fca5a5;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        /* RESULT CARD */
+
+        .result-card {
+            margin-top: 25px;
+            padding: 25px;
+            border-radius: 14px;
+            background: rgba(45, 212, 191, 0.06);
+            border: 1px solid rgba(45, 212, 191, 0.25);
+        }
+
+        .result-label {
+            color: #5eead4;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .result-card h2 {
+            font-size: 23px;
+            margin-bottom: 22px;
+            color: white;
+        }
+
+        .confidence-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 13px;
+            color: #cbd5e1;
+        }
+
+        .confidence-header strong {
+            color: #5eead4;
+        }
+
+        .progress {
+            width: 100%;
+            height: 9px;
+            background: #263449;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #0891b2, #2dd4bf);
+            border-radius: 20px;
+            transition: width 1s ease;
+        }
+
+        .disclaimer {
+            margin-top: 20px;
+            color: #94a3b8;
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        /* FEATURES */
+
+        .features-section {
+            max-width: 1100px;
+            margin: 0 auto 100px;
+            padding: 0 20px;
+            text-align: center;
+        }
+
+        .section-title {
+            font-size: 30px;
+            margin-bottom: 12px;
+        }
+
+        .section-subtitle {
+            color: #94a3b8;
+            font-size: 14px;
+            margin-bottom: 40px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+        }
+
+        .feature-card {
+            background: rgba(17, 28, 50, 0.7);
+            border: 1px solid rgba(148, 163, 184, 0.12);
+            border-radius: 15px;
+            padding: 28px 22px;
+            text-align: left;
+            transition: 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(45, 212, 191, 0.4);
+        }
+
+        .feature-icon {
+            font-size: 27px;
+            margin-bottom: 18px;
+        }
+
+        .feature-card h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .feature-card p {
+            color: #94a3b8;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* ABOUT SECTION */
+
+        .about-section {
+            max-width: 850px;
+            margin: 0 auto 100px;
+            padding: 0 25px;
+            text-align: center;
+        }
+
+        .about-section p {
+            color: #94a3b8;
+            font-size: 14px;
+            line-height: 1.9;
+        }
+
+        /* FOOTER */
+
+        footer {
+            border-top: 1px solid rgba(255,255,255,0.08);
+            padding: 30px 20px;
+            text-align: center;
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        footer span {
+            color: #2dd4bf;
+        }
+
+        /* RESPONSIVE NAVBAR */
+
+        @media (max-width: 768px) {
+
+            .navbar {
+                padding: 18px 6%;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 75px;
+                right: 6%;
+                width: 220px;
+                padding: 22px;
+                background: #111c32;
+                border: 1px solid rgba(255,255,255,0.1);
+                border-radius: 12px;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 22px;
+                box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .nav-button {
+                width: 100%;
+                text-align: center;
+            }
+
+            .hero {
+                margin-top: 65px;
+            }
+
+            .upload-card {
+                padding: 25px 18px;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-title {
+                font-size: 25px;
+            }
+        }
+
+        @media (min-width: 769px) and (max-width: 950px) {
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+
+    <nav class="navbar">
+        <div class="nav-container">
+
+            <a href="/" class="logo">
+                NeuroScan<span>AI</span>
+            </a>
+
+            <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">
+                ☰
+            </button>
+
+            <div class="nav-links" id="navLinks">
+                <a href="/">Home</a>
+                <a href="#about">About</a>
+                <a href="#features">Features</a>
+                <a href="#contact" class="nav-button">Get Started</a>
+            </div>
+
+        </div>
+    </nav>
+
+
+    <!-- HERO SECTION -->
+
+    <section class="hero">
+
+        <div class="badge">
+            <span class="badge-dot"></span>
+            AI-POWERED MRI IMAGE ANALYSIS
+        </div>
+
+        <h1>
+            Understanding Brain Health<br>
+            with <span>Artificial Intelligence</span>
+        </h1>
+
+        <p>
+            Upload an MRI brain scan and let our deep learning model
+            classify it into one of four dataset categories.
+        </p>
+
+    </section>
+
+
+    <!-- UPLOAD SECTION -->
+
+    <main class="main-container" id="home">
+
+        <div class="upload-card">
+
+            <div class="card-heading">
+                <h2>Upload MRI Scan</h2>
+                <p>Select an MRI brain image to get an AI-generated classification.</p>
+            </div>
+
+            <form method="POST" enctype="multipart/form-data" id="uploadForm">
+
+                <div class="upload-area" id="uploadArea">
+
+                    <div class="upload-icon">🧠</div>
+
+                    <h3>Drop your MRI image here</h3>
+
+                    <p>or browse files from your device</p>
+
+                    <label for="imageInput" class="browse-btn">
+                        Browse Image
+                    </label>
+
+                    <input
+                        type="file"
+                        name="image"
+                        id="imageInput"
+                        accept=".jpg,.jpeg,.png"
+                        required
+                    >
+
+                    <div class="file-info">
+                        Supported formats: JPG, JPEG, PNG | Maximum size: 10MB
+                    </div>
+
+                </div>
+
+
+                <!-- IMAGE PREVIEW -->
+
+                <div class="preview-container" id="previewContainer">
+
+                    <h3>Selected MRI Image</h3>
+
+                    <img id="imagePreview" src="" alt="MRI Preview">
+
+                    <p class="file-name" id="fileName"></p>
+
+                </div>
+
+
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    Analyze MRI Image →
+                </button>
+
+            </form>
+
+
+            <!-- ERROR -->
+
+            {% if error %}
+            <div class="error-message">
+                {{ error }}
+            </div>
+            {% endif %}
+
+
+            <!-- PREDICTION RESULT -->
+
+            {% if prediction %}
+
+            <div class="result-card">
+
+                <div class="result-label">
+                    ✓ Analysis Complete
+                </div>
+
+                <h2>{{ prediction }}</h2>
+
+                <div class="confidence-header">
+                    <span>Model Confidence</span>
+                    <strong id="confidenceValue">{{ confidence }}%</strong>
+                </div>
+
+                <div class="progress">
+                    <div class="progress-bar" id="confidenceBar"></div>
+                </div>
+
+                <p class="disclaimer">
+                    Note: This result represents the model's prediction based on
+                    the uploaded image and the dataset categories. It is an
+                    educational project and should not be used as a medical
+                    diagnosis or substitute for professional medical advice.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </main>
+
+
+    <!-- FEATURES SECTION -->
+
+    <section class="features-section" id="features">
+
+        <h2 class="section-title">Platform Features</h2>
+
+        <p class="section-subtitle">
+            Deep learning technology for experimental MRI image classification.
+        </p>
+
+        <div class="features-grid">
+
+            <div class="feature-card">
+                <div class="feature-icon">🧠</div>
+                <h3>Deep Learning Model</h3>
+                <p>
+                    A Convolutional Neural Network (CNN) trained to identify
+                    patterns in MRI brain images.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>Fast Predictions</h3>
+                <p>
+                    Get a model-generated classification after uploading
+                    an MRI image.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Confidence Score</h3>
+                <p>
+                    View the model's confidence score for its predicted
+                    dataset category.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ABOUT SECTION -->
+
+    <section class="about-section" id="about">
+
+        <h2 class="section-title">About NeuroScan AI</h2>
+
+        <p>
+            NeuroScan AI is a machine learning project that uses
+            Convolutional Neural Networks to classify brain MRI images
+            into four categories: Mild Impairment, Moderate Impairment,
+            No Impairment, and Very Mild Impairment.
+
+            The platform demonstrates how deep learning can be applied
+            to medical image classification as an educational experiment.
+        </p>
+
+    </section>
+
+
+    <!-- FOOTER -->
+
+    <footer id="contact">
+
+        <p>
+            © 2026 <span>NeuroScan AI</span>. All Rights Reserved.
+        </p>
+
+        <p>
+            AI-powered MRI image classification | Academic Project
+        </p>
+
+        <p>
+            This platform is not intended for clinical diagnosis.
+        </p>
+
+    </footer>
+
+
+    <!-- JAVASCRIPT -->
+
+    <script>
+
+        // HAMBURGER MENU
+
+        const menuToggle = document.getElementById("menuToggle");
+        const navLinks = document.getElementById("navLinks");
+
+        menuToggle.addEventListener("click", () => {
+
+            const isOpen = navLinks.classList.toggle("active");
+
+            menuToggle.textContent = isOpen ? "✕" : "☰";
+            menuToggle.setAttribute("aria-expanded", isOpen);
+
+        });
+
+        // CLOSE MENU AFTER CLICKING A LINK
+
+        document.querySelectorAll(".nav-links a").forEach(link => {
+
+            link.addEventListener("click", () => {
+
+                navLinks.classList.remove("active");
+                menuToggle.textContent = "☰";
+                menuToggle.setAttribute("aria-expanded", "false");
+
+            });
+
+        });
+
+
+        // IMAGE UPLOAD AND PREVIEW
+
+        const imageInput = document.getElementById("imageInput");
+        const uploadArea = document.getElementById("uploadArea");
+        const previewContainer = document.getElementById("previewContainer");
+        const imagePreview = document.getElementById("imagePreview");
+        const fileName = document.getElementById("fileName");
+        const submitBtn = document.getElementById("submitBtn");
+        const uploadForm = document.getElementById("uploadForm");
+
+
+        function handleFile(file) {
+
+            if (!file) return;
+
+            const allowedTypes = ["image/jpeg", "image/png"];
+
+            if (!allowedTypes.includes(file.type)) {
+                alert("Please upload a JPG, JPEG, or PNG image.");
+                imageInput.value = "";
+                return;
+            }
+
+            if (file.size > 10 * 1024 * 1024) {
+                alert("Image size must be less than 10MB.");
+                imageInput.value = "";
+                return;
+            }
+
+            const reader = new FileReader();
+
+            reader.onload = function(event) {
+
+                imagePreview.src = event.target.result;
+                fileName.textContent = file.name;
+
+                previewContainer.style.display = "block";
+
+            };
+
+            reader.readAsDataURL(file);
+
+        }
+
+
+        imageInput.addEventListener("change", function() {
+
+            handleFile(this.files[0]);
+
+        });
+
+
+        // DRAG AND DROP
+
+        uploadArea.addEventListener("dragover", function(event) {
+
+            event.preventDefault();
+            uploadArea.classList.add("dragover");
+
+        });
+
+
+        uploadArea.addEventListener("dragleave", function() {
+
+            uploadArea.classList.remove("dragover");
+
+        });
+
+
+        uploadArea.addEventListener("drop", function(event) {
+
+            event.preventDefault();
+
+            uploadArea.classList.remove("dragover");
+
+            const file = event.dataTransfer.files[0];
+
+            if (file) {
+
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(file);
+
+                imageInput.files = dataTransfer.files;
+
+                handleFile(file);
+
+            }
+
+        });
+
+
+        // LOADING STATE
+
+        uploadForm.addEventListener("submit", function(event) {
+
+            if (!imageInput.files.length) {
+                event.preventDefault();
+                alert("Please select an MRI image first.");
+                return;
+            }
+
+            submitBtn.textContent = "Analyzing MRI Image...";
+            submitBtn.disabled = true;
+
+        });
+
+
+        // CONFIDENCE BAR
+
+        const confidenceValue = document.getElementById("confidenceValue");
+        const confidenceBar = document.getElementById("confidenceBar");
+
+        if (confidenceValue && confidenceBar) {
+
+            const confidence = parseFloat(confidenceValue.textContent);
+
+            if (!isNaN(confidence)) {
+
+                const safeConfidence = Math.max(0, Math.min(100, confidence));
+
+                confidenceBar.style.width = safeConfidence + "%";
+
+            }
+
+        }
+
+    </script>
+
+</body>
+</html>
